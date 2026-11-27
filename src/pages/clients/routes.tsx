@@ -22,6 +22,7 @@ const Create = lazy(() => import('$app/pages/clients/create/Create'));
 const Edit = lazy(() => import('$app/pages/clients/edit/Edit'));
 const Client = lazy(() => import('$app/pages/clients/show/Client'));
 const ClientEdit = lazy(() => import('$app/pages/clients/Client'));
+const Products = lazy(() => import('$app/pages/clients/show/pages/Products'));
 const Quotes = lazy(() => import('$app/pages/clients/show/pages/Quotes'));
 const Payments = lazy(() => import('$app/pages/clients/show/pages/Payments'));
 const RecurringInvoices = lazy(
@@ -132,6 +133,14 @@ export const clientRoutes = (
         element={
           <Suspense fallback={<TabLoader />}>
             <Invoices />
+          </Suspense>
+        }
+      />
+      <Route
+        path="products"
+        element={
+          <Suspense fallback={<TabLoader />}>
+            <Products />
           </Suspense>
         }
       />

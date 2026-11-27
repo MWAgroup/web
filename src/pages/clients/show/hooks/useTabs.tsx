@@ -34,6 +34,11 @@ export function useTabs(params: Params) {
 
   let tabs: Tab[] = [
     { name: t('invoices'), href: route('/clients/:id', { id }) },
+    {
+      name: t('products'),
+      href: route('/clients/:id/products', { id }),
+      enabled: hasPermission('view_invoice'),
+    },
     { name: t('quotes'), href: route('/clients/:id/quotes', { id }) },
     {
       name: t('payments'),

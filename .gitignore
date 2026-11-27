@@ -27,6 +27,7 @@ yarn-error.log*
 .env
 .env.testing
 .vscode/*
+.vs/
 
 cypress/videos
 cypress/screenshots
