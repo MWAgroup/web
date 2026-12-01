@@ -31,6 +31,10 @@ export interface ClientProduct {
   tax_rate1: number;
   tax_rate2: number;
   tax_rate3: number;
+  custom_value1: string;
+  custom_value2: string;
+  custom_value3: string;
+  custom_value4: string;
   type_id: string;
   is_deleted: boolean;
   archived_at: number;

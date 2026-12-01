@@ -20,6 +20,7 @@ import { ClientProduct } from '$app/common/interfaces/client-product';
 import { useClientQuery } from '$app/common/queries/clients';
 import { Link } from '$app/components/forms';
 import { DataTableColumnsExtended } from '$app/pages/invoices/common/hooks/useInvoiceColumns';
+import { useClientProductCustomFields } from './useClientProductCustomFields';
 
 export const defaultColumns: string[] = [
   'product_key',
@@ -32,7 +33,9 @@ export const defaultColumns: string[] = [
 ];
 
 export function useAllClientProductColumns() {
-  const clientProductColumns = [
+  const customFields = useClientProductCustomFields();
+
+  const clientProductColumns: string[] = [
     'product_key',
     'notes',
     'quantity',
@@ -41,9 +44,10 @@ export function useAllClientProductColumns() {
     'line_total',
     'invoice_number',
     'invoice_date',
+    ...customFields.map((field) => field.label),
     'created_at',
     'updated_at',
-  ] as const;
+  ];
 
   return clientProductColumns;
 }
@@ -56,17 +60,14 @@ export function useClientProductColumns() {
   const invoicePaths = useInvoiceEditorPaths();
   const reactSettings = useReactSettings();
   const { dateFormat } = useCurrentCompanyDateFormats();
-  const clientProductColumns = useAllClientProductColumns();
+  const clientProductCustomFields = useClientProductCustomFields();
 
   const { data: client } = useClientQuery({ id, enabled: Boolean(id) });
-
-  type ClientProductColumns = (typeof clientProductColumns)[number];
 
   const formatClientMoney = (value: string | number) =>
     formatMoney(value, client?.country_id, client?.settings?.currency_id);
 
-  const columns: DataTableColumnsExtended<ClientProduct, ClientProductColumns> =
-    [
+  const columns: DataTableColumnsExtended<ClientProduct, string> = [
       {
         column: 'product_key',
         id: 'product_key',
@@ -126,10 +127,15 @@ export function useClientProductColumns() {
         column: 'invoice_date',
         id: 'invoice_date',
         label: t('invoice_date'),
-        format: (value) => date(value, dateFormat),
-      },
-      {
-        column: 'created_at',
+          format: (value) => date(value, dateFormat),
+        },
+        ...clientProductCustomFields.map((field) => ({
+          column: field.label,
+          id: field.id,
+          label: field.label,
+        })),
+        {
+          column: 'created_at',
         id: 'created_at',
         label: t('created_at'),
         format: (value) => date(value, dateFormat),
