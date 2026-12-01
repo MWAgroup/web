@@ -24,7 +24,7 @@ export function clientProductsQueryKey(clientId: string | undefined) {
 
 export function isClientProductLocked(clientProduct: ClientProduct) {
   return [InvoiceStatus.Cancelled, InvoiceStatus.Reversed].includes(
-    String(clientProduct.invoice_status_id) as InvoiceStatus
+    String(clientProduct.invoice_status_id) as InvoiceStatus,
   );
 }
 
@@ -35,7 +35,7 @@ export function useClientProductBulk() {
   return (
     action: 'update' | 'delete',
     ids: string[],
-    fields?: Record<string, unknown>
+    fields?: Record<string, unknown>,
   ) => {
     toast.processing();
 
@@ -46,9 +46,11 @@ export function useClientProductBulk() {
         action,
         ids,
         ...(fields && { fields }),
-      }
+      },
     ).then(() => {
-      toast.success(action === 'delete' ? 'deleted_invoice' : 'updated_invoice');
+      toast.success(
+        action === 'delete' ? 'deleted_product' : 'updated_product',
+      );
 
       $refetch(['invoices']);
 

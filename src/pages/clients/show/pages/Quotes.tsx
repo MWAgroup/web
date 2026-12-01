@@ -37,7 +37,7 @@ export default function Quotes() {
       resource="quote"
       endpoint={route(
         '/api/v1/quotes?include=client&client_id=:id&sort=id|desc',
-        { id }
+        { id },
       )}
       columns={columns}
       footerColumns={footerColumns}

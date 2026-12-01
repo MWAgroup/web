@@ -90,7 +90,7 @@ export function EditClientProductsModal({
     bulk(
       'update',
       rows.map((row) => row.id),
-      fields
+      fields,
     )
       .then(() => {
         onSaved?.();
@@ -101,7 +101,7 @@ export function EditClientProductsModal({
 
   return (
     <Modal
-      title={isMass ? t('edit') : t('edit')}
+      title={t('edit')}
       visible={visible}
       onClose={onClose}
       size="large"
@@ -137,8 +137,7 @@ export function EditClientProductsModal({
 
         {isMass && (
           <span className="text-sm">
-            {t('edit')}: {rows.length}. Only filled fields are applied to all
-            selected lines.
+            {t('products')}: {rows.length}
           </span>
         )}
 

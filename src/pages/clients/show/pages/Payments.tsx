@@ -37,7 +37,7 @@ export default function Payments() {
       resource="payment"
       endpoint={route(
         '/api/v1/payments?include=client,invoices&client_id=:id&sort=id|desc',
-        { id }
+        { id },
       )}
       columns={columns}
       customActions={actions}
@@ -54,7 +54,7 @@ export default function Payments() {
       hideEditableOptions={!hasPermission('edit_payment')}
       showRestoreBulk={(selectedPayments) =>
         selectedPayments.every(
-          (payment) => getEntityState(payment) === EntityState.Archived
+          (payment) => getEntityState(payment) === EntityState.Archived,
         )
       }
       withoutPageAsPreference

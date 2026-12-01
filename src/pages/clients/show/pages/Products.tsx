@@ -44,7 +44,7 @@ export default function Products() {
   const [editRows, setEditRows] = useState<ClientProduct[]>([]);
   const [deleteRows, setDeleteRows] = useState<ClientProduct[]>([]);
   const [clearSelection, setClearSelection] = useState<(() => void) | null>(
-    null
+    null,
   );
 
   const canEdit = (rows: ClientProduct[]) =>
@@ -107,51 +107,51 @@ export default function Products() {
 
   return (
     <>
-    <DataTable<ClientProduct>
-      resource="client_product"
-      endpoint={route('/api/v1/clients/:id/products', { id })}
-      columns={columns}
-      customFilters={filters}
-      customFilterPlaceholder="status"
-      rightSide={
-        <DataTableColumnsPicker
-          table="clientProduct"
-          columns={clientProductColumns as unknown as string[]}
-          defaultColumns={defaultColumns}
-        />
-      }
-      onTableRowClick={(clientProduct) =>
-        navigate(route(invoicePaths.edit, { id: clientProduct.invoice_id }))
-      }
-      withResourcefulActions
-      customActions={customActions as any}
-      customBulkActions={customBulkActions}
-      showArchive={() => false}
-      showRestore={() => false}
-      showDelete={() => false}
-      withoutDefaultBulkActions
-      withoutPageAsPreference
-    />
+      <DataTable<ClientProduct>
+        resource="client_product"
+        endpoint={route('/api/v1/clients/:id/products', { id })}
+        columns={columns}
+        customFilters={filters}
+        customFilterPlaceholder="status"
+        rightSide={
+          <DataTableColumnsPicker
+            table="clientProduct"
+            columns={clientProductColumns as unknown as string[]}
+            defaultColumns={defaultColumns}
+          />
+        }
+        onTableRowClick={(clientProduct) =>
+          navigate(route(invoicePaths.edit, { id: clientProduct.invoice_id }))
+        }
+        withResourcefulActions
+        customActions={customActions}
+        customBulkActions={customBulkActions}
+        showArchive={() => false}
+        showRestore={() => false}
+        showDelete={() => false}
+        withoutDefaultBulkActions
+        withoutPageAsPreference
+      />
 
-    <EditClientProductsModal
-      rows={editRows}
-      visible={editRows.length > 0}
-      onClose={() => setEditRows([])}
-      onSaved={() => clearSelection?.()}
-    />
+      <EditClientProductsModal
+        rows={editRows}
+        visible={editRows.length > 0}
+        onClose={() => setEditRows([])}
+        onSaved={() => clearSelection?.()}
+      />
 
-    <DeleteClientProductsModal
-      visible={deleteRows.length > 0}
-      count={deleteRows.length}
-      onClose={() => setDeleteRows([])}
-      onConfirm={() => {
-        bulk(
-          'delete',
-          deleteRows.map((row) => row.id)
-        ).then(() => clearSelection?.());
-        setDeleteRows([]);
-      }}
-    />
+      <DeleteClientProductsModal
+        visible={deleteRows.length > 0}
+        count={deleteRows.length}
+        onClose={() => setDeleteRows([])}
+        onConfirm={() => {
+          bulk(
+            'delete',
+            deleteRows.map((row) => row.id),
+          ).then(() => clearSelection?.());
+          setDeleteRows([]);
+        }}
+      />
     </>
   );
 }

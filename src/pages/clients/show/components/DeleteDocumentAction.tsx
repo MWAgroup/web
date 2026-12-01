@@ -38,7 +38,7 @@ export function DeleteDocumentAction(props: Props) {
 
   const handleDeleteDocument = (
     password: string,
-    isPasswordRequired: boolean
+    isPasswordRequired: boolean,
   ) => {
     toast.processing();
 
@@ -46,7 +46,7 @@ export function DeleteDocumentAction(props: Props) {
       'DELETE',
       endpoint('/api/v1/documents/:id', { id: documentId }),
       {},
-      { headers: { 'X-Api-Password': password } }
+      { headers: { 'X-Api-Password': password } },
     )
       .then(() => {
         toast.success('deleted_document');

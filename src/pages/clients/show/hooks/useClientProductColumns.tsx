@@ -68,85 +68,81 @@ export function useClientProductColumns() {
     formatMoney(value, client?.country_id, client?.settings?.currency_id);
 
   const columns: DataTableColumnsExtended<ClientProduct, string> = [
-      {
-        column: 'product_key',
-        id: 'product_key',
-        label: t('product_key'),
-        format: (value, clientProduct) => (
-          <Link
-            to={route(invoicePaths.edit, { id: clientProduct.invoice_id })}
-          >
-            {value}
-          </Link>
-        ),
-      },
-      {
-        column: 'notes',
-        id: 'notes',
-        label: t('notes'),
-      },
-      {
-        column: 'quantity',
-        id: 'quantity',
-        label: t('quantity'),
-      },
-      {
-        column: 'cost',
-        id: 'cost',
-        label: t('cost'),
-        format: (value) => formatClientMoney(value as number),
-      },
-      {
-        column: 'discount',
-        id: 'discount',
-        label: t('discount'),
-        format: (value, clientProduct) =>
-          clientProduct.is_amount_discount
-            ? formatClientMoney(value as number)
-            : `${value}%`,
-      },
-      {
-        column: 'line_total',
-        id: 'line_total',
-        label: t('line_total'),
-        format: (value) => formatClientMoney(value as number),
-      },
-      {
-        column: 'invoice_number',
-        id: 'invoice_number',
-        label: t('invoice_number'),
-        format: (value, clientProduct) => (
-          <Link
-            to={route(invoicePaths.edit, { id: clientProduct.invoice_id })}
-          >
-            {value}
-          </Link>
-        ),
-      },
-      {
-        column: 'invoice_date',
-        id: 'invoice_date',
-        label: t('invoice_date'),
-          format: (value) => date(value, dateFormat),
-        },
-        ...clientProductCustomFields.map((field) => ({
-          column: field.label,
-          id: field.id,
-          label: field.label,
-        })),
-        {
-          column: 'created_at',
-        id: 'created_at',
-        label: t('created_at'),
-        format: (value) => date(value, dateFormat),
-      },
-      {
-        column: 'updated_at',
-        id: 'updated_at',
-        label: t('updated_at'),
-        format: (value) => date(value, dateFormat),
-      },
-    ];
+    {
+      column: 'product_key',
+      id: 'product_key',
+      label: t('product_key'),
+      format: (value, clientProduct) => (
+        <Link to={route(invoicePaths.edit, { id: clientProduct.invoice_id })}>
+          {value}
+        </Link>
+      ),
+    },
+    {
+      column: 'notes',
+      id: 'notes',
+      label: t('notes'),
+    },
+    {
+      column: 'quantity',
+      id: 'quantity',
+      label: t('quantity'),
+    },
+    {
+      column: 'cost',
+      id: 'cost',
+      label: t('cost'),
+      format: (value) => formatClientMoney(value as number),
+    },
+    {
+      column: 'discount',
+      id: 'discount',
+      label: t('discount'),
+      format: (value, clientProduct) =>
+        clientProduct.is_amount_discount
+          ? formatClientMoney(value as number)
+          : `${value}%`,
+    },
+    {
+      column: 'line_total',
+      id: 'line_total',
+      label: t('line_total'),
+      format: (value) => formatClientMoney(value as number),
+    },
+    {
+      column: 'invoice_number',
+      id: 'invoice_number',
+      label: t('invoice_number'),
+      format: (value, clientProduct) => (
+        <Link to={route(invoicePaths.edit, { id: clientProduct.invoice_id })}>
+          {value}
+        </Link>
+      ),
+    },
+    {
+      column: 'invoice_date',
+      id: 'invoice_date',
+      label: t('invoice_date'),
+      format: (value) => date(value, dateFormat),
+    },
+    ...clientProductCustomFields.map((field) => ({
+      column: field.label,
+      id: field.id,
+      label: field.label,
+    })),
+    {
+      column: 'created_at',
+      id: 'created_at',
+      label: t('created_at'),
+      format: (value) => date(value, dateFormat),
+    },
+    {
+      column: 'updated_at',
+      id: 'updated_at',
+      label: t('updated_at'),
+      format: (value) => date(value, dateFormat),
+    },
+  ];
 
   const list: string[] =
     reactSettings?.react_table_columns?.clientProduct || defaultColumns;

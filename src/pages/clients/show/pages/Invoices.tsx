@@ -49,7 +49,7 @@ export default function Invoices() {
         resource="invoice"
         endpoint={route(
           '/api/v1/invoices?include=client.group_settings,project&client_id=:id&sort=id|desc',
-          { id }
+          { id },
         )}
         columns={columns}
         footerColumns={footerColumns}

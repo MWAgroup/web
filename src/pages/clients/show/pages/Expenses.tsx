@@ -37,7 +37,7 @@ export default function Expenses() {
         '/api/v1/expenses?include=client,vendor,category,project&client_id=:id&sort=id|desc',
         {
           id,
-        }
+        },
       )}
       columns={columns}
       customFilters={filters}

@@ -32,7 +32,7 @@ export default function RecurringExpenses() {
       resource="recurring_expense"
       endpoint={route(
         '/api/v1/recurring_expenses?include=client,vendor&client_id=:id&sort=id|desc',
-        { id }
+        { id },
       )}
       columns={columns}
       customActions={actions}

@@ -58,7 +58,7 @@ export default function HistoryAndActivities() {
         entity_id: id,
       }).then(
         (response: AxiosResponse<GenericManyResponse<ActivityRecord>>) =>
-          response.data.data
+          response.data.data,
       ),
     enabled: id !== null,
     staleTime: Infinity,
@@ -71,7 +71,7 @@ export default function HistoryAndActivities() {
     queryFn: () =>
       request(
         'POST',
-        endpoint('/api/v1/emails/clientHistory/:id', { id })
+        endpoint('/api/v1/emails/clientHistory/:id', { id }),
       ).then((response) => response.data),
     enabled: id !== null,
     staleTime: Infinity,
@@ -114,7 +114,7 @@ export default function HistoryAndActivities() {
     if (emailRecords) {
       if (filter) {
         setFilteredEmailRecords(
-          emailRecords.filter((emailRecord) => checkEmailRecord(emailRecord))
+          emailRecords.filter((emailRecord) => checkEmailRecord(emailRecord)),
         );
       } else {
         setFilteredEmailRecords(emailRecords || []);
@@ -169,7 +169,7 @@ export default function HistoryAndActivities() {
                         withAllBorders
                         withEntityNavigationIcon
                       />
-                    )
+                    ),
                 )}
 
                 {filteredEmailRecords.length === 0 && (
@@ -213,7 +213,7 @@ export default function HistoryAndActivities() {
               ?.filter(
                 (activity) =>
                   (commentsOnly && activity.activity_type_id === 141) ||
-                  !commentsOnly
+                  !commentsOnly,
               )
               .map((record: ActivityRecord, index: number) => (
                 <React.Fragment key={index}>

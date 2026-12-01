@@ -71,8 +71,8 @@ export function Gateways(props: Props) {
   const isStripeGateway = (gatewayKey: string | undefined) => {
     return Boolean(
       gatewayKey &&
-        (gatewayKey === 'd14dd26a37cecc30fdd65700bfb55b23' ||
-          gatewayKey === 'd14dd26a47cecc30fdd65700bfb67b34')
+      (gatewayKey === 'd14dd26a37cecc30fdd65700bfb55b23' ||
+        gatewayKey === 'd14dd26a47cecc30fdd65700bfb67b34'),
     );
   };
 
@@ -85,7 +85,7 @@ export function Gateways(props: Props) {
         'DELETE',
         endpoint('/api/v1/client_gateway_tokens/:id', {
           id: deleteGatewayTokenId,
-        })
+        }),
       )
         .then(() => {
           toast.success('success');
@@ -101,7 +101,7 @@ export function Gateways(props: Props) {
   const handleSetDefault = (id: string) => {
     request(
       'POST',
-      endpoint('/api/v1/client_gateway_tokens/:id/setAsDefault', { id })
+      endpoint('/api/v1/client_gateway_tokens/:id/setAsDefault', { id }),
     ).then(() => {
       toast.success('success');
       $refetch(['clients']);
@@ -115,7 +115,7 @@ export function Gateways(props: Props) {
 
     const currentStoredCompanyGatewayIds = getSetting(
       client,
-      'company_gateway_ids'
+      'company_gateway_ids',
     );
 
     if (!currentStoredCompanyGatewayIds) {
@@ -170,9 +170,9 @@ export function Gateways(props: Props) {
               currentCompanyGatewayIds
                 ? currentCompanyGatewayIds.some(
                     (companyGatewayId) =>
-                      companyGatewayId === token.company_gateway_id
+                      companyGatewayId === token.company_gateway_id,
                   )
-                : true
+                : true,
             )
             .map((token) => (
               <div
@@ -182,7 +182,7 @@ export function Gateways(props: Props) {
                   {
                     'h-22': !token.is_default,
                     'h-20': token.is_default,
-                  }
+                  },
                 )}
                 style={{ borderColor: colors.$24 }}
               >
@@ -231,24 +231,24 @@ export function Gateways(props: Props) {
                       'justify-center':
                         !isStripeGateway(
                           getCompanyGateway(token.company_gateway_id)
-                            ?.gateway_key
+                            ?.gateway_key,
                         ) && token.is_default,
                       'justify-between':
                         isStripeGateway(
                           getCompanyGateway(token.company_gateway_id)
-                            ?.gateway_key
+                            ?.gateway_key,
                         ) &&
                         (token.is_default || !token.is_default),
                       'justify-end':
                         !token.is_default &&
                         !isStripeGateway(
                           getCompanyGateway(token.company_gateway_id)
-                            ?.gateway_key
+                            ?.gateway_key,
                         ),
                     })}
                   >
                     {isStripeGateway(
-                      getCompanyGateway(token.company_gateway_id)?.gateway_key
+                      getCompanyGateway(token.company_gateway_id)?.gateway_key,
                     ) && (
                       <Link
                         external
@@ -256,7 +256,7 @@ export function Gateways(props: Props) {
                           'https://dashboard.stripe.com/customers/:customerReference',
                           {
                             customerReference: token.gateway_customer_reference,
-                          }
+                          },
                         )}
                         withoutExternalIcon
                       >

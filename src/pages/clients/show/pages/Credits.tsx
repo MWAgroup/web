@@ -35,7 +35,7 @@ export default function Credits() {
       resource="credit"
       endpoint={route(
         '/api/v1/credits?include=client&client_id=:id&sort=id|desc',
-        { id }
+        { id },
       )}
       columns={columns}
       customActions={actions}

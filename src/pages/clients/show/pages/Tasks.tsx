@@ -47,7 +47,7 @@ export default function Tasks() {
         '/api/v1/tasks?include=status,client,user,assigned_user&client_id=:id&sort=id|desc',
         {
           id,
-        }
+        },
       )}
       columns={columns}
       customFilters={filters}

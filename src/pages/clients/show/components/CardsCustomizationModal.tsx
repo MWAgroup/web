@@ -67,7 +67,7 @@ const ALL_CARDS: ClientShowCard[] = [
 
 const normalizeCards = (cards: ClientShowCard[] | undefined) => {
   return cloneDeep(
-    (cards ?? DEFAULT_CARDS).filter((card) => card !== 'email_history')
+    (cards ?? DEFAULT_CARDS).filter((card) => card !== 'email_history'),
   );
 };
 
@@ -82,7 +82,7 @@ export function CardsCustomizationModal() {
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const [isFormBusy, setIsFormBusy] = useState<boolean>(false);
   const [currentCards, setCurrentCards] = useState<ClientShowCard[]>(() =>
-    normalizeCards(reactSettings?.client_show_cards)
+    normalizeCards(reactSettings?.client_show_cards),
   );
 
   const handleDelete = (card: ClientShowCard) => {
@@ -131,7 +131,7 @@ export function CardsCustomizationModal() {
     const filtered = arrayMoveImmutable(
       currentCards,
       result.source.index,
-      result.destination.index
+      result.destination.index,
     );
 
     setCurrentCards(filtered);
@@ -175,7 +175,7 @@ export function CardsCustomizationModal() {
                 <option key={card} value={card}>
                   {t(card)}
                 </option>
-              )
+              ),
             )}
           </SelectField>
 
