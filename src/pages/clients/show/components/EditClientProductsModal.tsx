@@ -108,32 +108,45 @@ export function EditClientProductsModal({
       overflowVisible
     >
       <div className="flex flex-col space-y-4">
-        {isMass && (
-          <div className="max-h-48 overflow-y-auto text-sm border rounded">
-            <table className="w-full">
-              <thead>
-                <tr className="text-left">
-                  <th className="p-2">{t('product_key')}</th>
-                  <th className="p-2">{t('notes')}</th>
-                  <th className="p-2">{t('quantity')}</th>
-                  <th className="p-2">{t('cost')}</th>
-                  <th className="p-2">{t('invoice_number')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id}>
-                    <td className="p-2">{row.product_key}</td>
-                    <td className="p-2">{row.notes}</td>
-                    <td className="p-2">{row.quantity}</td>
-                    <td className="p-2">{row.cost}</td>
-                    <td className="p-2">{row.invoice_number}</td>
-                  </tr>
+        <div className="max-h-48 overflow-auto text-sm border rounded">
+          <table className="w-full">
+            <thead>
+              <tr className="text-left">
+                <th className="p-2">{t('product_key')}</th>
+                <th className="p-2">{t('notes')}</th>
+                <th className="p-2">{t('quantity')}</th>
+                <th className="p-2">{t('cost')}</th>
+                <th className="p-2">{t('discount')}</th>
+                {customFields.map((field) => (
+                  <th key={field.id} className="p-2">
+                    {field.label}
+                  </th>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                <th className="p-2">{t('invoice_number')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.id}>
+                  <td className="p-2">{row.product_key}</td>
+                  <td className="p-2">{row.notes}</td>
+                  <td className="p-2">{row.quantity}</td>
+                  <td className="p-2">{row.cost}</td>
+                  <td className="p-2">
+                    {row.discount}
+                    {!row.is_amount_discount && row.discount ? '%' : ''}
+                  </td>
+                  {customFields.map((field) => (
+                    <td key={field.id} className="p-2">
+                      {String(row[field.id] ?? '')}
+                    </td>
+                  ))}
+                  <td className="p-2">{row.invoice_number}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         {isMass && (
           <span className="text-sm">
