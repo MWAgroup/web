@@ -148,7 +148,7 @@ export default function Products() {
           bulk(
             'delete',
             deleteRows.map((row) => row.id),
-          ).then(() => clearSelection?.());
+          ).then(() => clearSelection?.()).catch(() => {});
           setDeleteRows([]);
         }}
       />

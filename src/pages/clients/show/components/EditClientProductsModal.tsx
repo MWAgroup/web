@@ -96,6 +96,7 @@ export function EditClientProductsModal({
         onSaved?.();
         onClose();
       })
+      .catch(() => {})
       .finally(() => setIsSaving(false));
   };
 
