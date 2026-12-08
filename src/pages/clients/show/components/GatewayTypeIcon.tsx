@@ -27,6 +27,7 @@ import paywareLogo from '/gateway-card-images/payware-logo.svg';
 import razorpayLogo from '/gateway-card-images/razorpay.png';
 import squareLogo from '/gateway-card-images/square.svg.png';
 import stripeLogo from '/gateway-card-images/stripe.svg';
+import vippsLogo from '/gateway-card-images/vipps.svg';
 import visaLogo from '/gateway-card-images/visa.png';
 import wepayLogo from '/gateway-card-images/wepay.svg';
 
@@ -53,6 +54,7 @@ export const availableGatewayLogos = [
   'btcpay',
   'blockonomics',
   'payware',
+  'vipps',
 ];
 
 export type GatewayLogoName =
@@ -77,7 +79,8 @@ export type GatewayLogoName =
   | 'paypal_rest'
   | 'btcpay'
   | 'blockonomics'
-  | 'payware';
+  | 'payware'
+  | 'vipps';
 
 interface Props {
   name: GatewayLogoName;
@@ -278,6 +281,15 @@ export function GatewayTypeIcon(props: Props) {
         <img
           src={paywareLogo}
           alt="payware"
+          style={props.style || { width: 40, height: 40 }}
+        />
+      );
+
+    case 'vipps':
+      return (
+        <img
+          src={vippsLogo}
+          alt="Vipps"
           style={props.style || { width: 40, height: 40 }}
         />
       );

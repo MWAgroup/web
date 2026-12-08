@@ -57,6 +57,7 @@ const gatewaysStyles = [
   { name: 'checkoutcom', width: 170 },
   { name: 'btcpay', width: 90 },
   { name: 'blockonomics', width: 180 },
+  { name: 'vipps', width: 130 },
 ];
 
 export const gatewaysDetails = [
@@ -79,6 +80,7 @@ export const gatewaysDetails = [
   { name: 'btcpay', key: 'vpyfbmdrkqcicpkjqdusgjfluebftuva' },
   { name: 'blockonomics', key: 'wbhf02us6owgo7p4nfjd0ymssdshks4d' },
   { name: 'payware', key: 'b0a6294fca4488c2bab58f3e11e3c623' },
+  { name: 'vipps', key: 'e5d1a0c93f7b4286b1a9c4d7f3e82a60' },
 ];
 
 const hostedGatewayFilter = [
@@ -326,7 +328,7 @@ export function Create() {
           }
       );
     }
-  }, [gateway]);
+  }, [gateway, blankCompanyGateway]);
 
   useEffect(() => {
     if (gateway) {
