@@ -13,6 +13,7 @@ import { defaultHeaders } from '$app/common/queries/common/headers';
 import { checkJsonObject } from '../helpers';
 import { $refetch } from '../hooks/useRefetch';
 import { ValidationBag } from '../interfaces/validation-bag';
+import { isClientProductsUrl } from './client-products';
 import { isEmbedded, postToHost } from './embed';
 import { clearLocalStorage } from './local-storage';
 import { toast } from './toast/toast';
@@ -43,6 +44,13 @@ client.interceptors.response.use(
   },
   (error: AxiosError<ValidationBag>) => {
     const url = error.response?.config.url;
+
+    // This endpoint uses 401 for denied invoice access, including for a valid
+    // session. Keep the session intact and let the table display the failure.
+    if (isClientProductsUrl(url) && error.response?.status === 401) {
+      toast.error('unauthorized_action');
+      return Promise.reject(error);
+    }
 
     if (error.code === 'ERR_NETWORK') {
       toast.error('server_not_reachable');
@@ -80,7 +88,7 @@ client.interceptors.response.use(
     if (error.response?.status === 403) {
       toast.error('unauthorized_action');
 
-      return;
+      return isClientProductsUrl(url) ? Promise.reject(error) : undefined;
     }
 
     if (error.response?.status === 429 || error.response?.status === 401) {

@@ -37,7 +37,6 @@ export function useTabs(params: Params) {
     {
       name: t('products'),
       href: route('/clients/:id/products', { id }),
-      enabled: hasPermission('view_invoice'),
     },
     { name: t('quotes'), href: route('/clients/:id/quotes', { id }) },
     {

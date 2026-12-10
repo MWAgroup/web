@@ -9,11 +9,10 @@
  */
 
 import { useCurrentCompany } from '$app/common/hooks/useCurrentCompany';
-import { ClientProduct } from '$app/common/interfaces/client-product';
 import { customField } from '$app/components/CustomField';
 
 export interface ClientProductCustomField {
-  id: keyof ClientProduct;
+  id: 'custom_value1' | 'custom_value2' | 'custom_value3' | 'custom_value4';
   label: string;
   definition: string;
 }
@@ -28,7 +27,7 @@ export function useClientProductCustomFields() {
 
     if (definition) {
       fields.push({
-        id: `custom_value${i}` as keyof ClientProduct,
+        id: `custom_value${i}` as ClientProductCustomField['id'],
         label: customField(definition).label(),
         definition,
       });

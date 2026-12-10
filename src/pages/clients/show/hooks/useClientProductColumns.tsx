@@ -18,8 +18,8 @@ import { useInvoiceEditorPaths } from '$app/common/hooks/useInvoiceEditor';
 import { useReactSettings } from '$app/common/hooks/useReactSettings';
 import { ClientProduct } from '$app/common/interfaces/client-product';
 import { useClientQuery } from '$app/common/queries/clients';
+import { DataTableColumns } from '$app/components/DataTable';
 import { Link } from '$app/components/forms';
-import { DataTableColumnsExtended } from '$app/pages/invoices/common/hooks/useInvoiceColumns';
 import { useClientProductCustomFields } from './useClientProductCustomFields';
 
 export const defaultColumns: string[] = [
@@ -45,8 +45,6 @@ export function useAllClientProductColumns() {
     'invoice_number',
     'invoice_date',
     ...customFields.map((field) => field.label),
-    'created_at',
-    'updated_at',
   ];
 
   return clientProductColumns;
@@ -67,14 +65,14 @@ export function useClientProductColumns() {
   const formatClientMoney = (value: string | number) =>
     formatMoney(value, client?.country_id, client?.settings?.currency_id);
 
-  const columns: DataTableColumnsExtended<ClientProduct, string> = [
+  const columns: DataTableColumns<ClientProduct> = [
     {
       column: 'product_key',
       id: 'product_key',
       label: t('product_key'),
-      format: (value, clientProduct) => (
+      format: (_value, clientProduct) => (
         <Link to={route(invoicePaths.edit, { id: clientProduct.invoice_id })}>
-          {value}
+          {clientProduct.line.product_key}
         </Link>
       ),
     },
@@ -82,36 +80,40 @@ export function useClientProductColumns() {
       column: 'notes',
       id: 'notes',
       label: t('notes'),
+      format: (_value, clientProduct) => clientProduct.line.notes,
     },
     {
       column: 'quantity',
       id: 'quantity',
       label: t('quantity'),
+      format: (_value, clientProduct) => clientProduct.line.quantity,
     },
     {
       column: 'cost',
       id: 'cost',
       label: t('cost'),
-      format: (value) => formatClientMoney(value as number),
+      format: (_value, clientProduct) =>
+        formatClientMoney(clientProduct.line.cost),
     },
     {
       column: 'discount',
       id: 'discount',
       label: t('discount'),
-      format: (value, clientProduct) =>
-        clientProduct.is_amount_discount
-          ? formatClientMoney(value as number)
-          : `${value}%`,
+      format: (_value, clientProduct) =>
+        clientProduct.line.is_amount_discount
+          ? formatClientMoney(clientProduct.line.discount)
+          : `${clientProduct.line.discount}%`,
     },
     {
       column: 'line_total',
       id: 'line_total',
       label: t('line_total'),
-      format: (value) => formatClientMoney(value as number),
+      format: (_value, clientProduct) =>
+        formatClientMoney(clientProduct.line.line_total),
     },
     {
       column: 'invoice_number',
-      id: 'invoice_number',
+      id: 'number',
       label: t('invoice_number'),
       format: (value, clientProduct) => (
         <Link to={route(invoicePaths.edit, { id: clientProduct.invoice_id })}>
@@ -121,7 +123,7 @@ export function useClientProductColumns() {
     },
     {
       column: 'invoice_date',
-      id: 'invoice_date',
+      id: 'date',
       label: t('invoice_date'),
       format: (value) => date(value, dateFormat),
     },
@@ -129,25 +131,17 @@ export function useClientProductColumns() {
       column: field.label,
       id: field.id,
       label: field.label,
+      format: (_value: string | number, clientProduct: ClientProduct) =>
+        clientProduct.line[field.id],
     })),
-    {
-      column: 'created_at',
-      id: 'created_at',
-      label: t('created_at'),
-      format: (value) => date(value, dateFormat),
-    },
-    {
-      column: 'updated_at',
-      id: 'updated_at',
-      label: t('updated_at'),
-      format: (value) => date(value, dateFormat),
-    },
   ];
 
   const list: string[] =
     reactSettings?.react_table_columns?.clientProduct || defaultColumns;
 
   return columns
-    .filter((column) => list.includes(column.column))
-    .sort((a, b) => list.indexOf(a.column) - list.indexOf(b.column));
+    .filter((column) => list.includes(column.column ?? ''))
+    .sort(
+      (a, b) => list.indexOf(a.column ?? '') - list.indexOf(b.column ?? '')
+    );
 }

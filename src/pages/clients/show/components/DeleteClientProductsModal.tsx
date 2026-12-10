@@ -15,6 +15,7 @@ import { Modal } from '$app/components/Modal';
 interface Props {
   visible: boolean;
   count: number;
+  isDeleting?: boolean;
   onClose: () => void;
   onConfirm: () => void;
 }
@@ -27,13 +28,19 @@ export function DeleteClientProductsModal(props: Props) {
       title={t('are_you_sure')}
       text={`${t('delete')}: ${props.count}`}
       visible={props.visible}
-      onClose={props.onClose}
+      onClose={() => !props.isDeleting && props.onClose()}
     >
       <div className="flex justify-end space-x-2">
-        <Button type="secondary" onClick={props.onClose}>
+        <Button
+          type="secondary"
+          onClick={props.onClose}
+          disabled={props.isDeleting}
+        >
           {t('cancel')}
         </Button>
-        <Button onClick={props.onConfirm}>{t('delete')}</Button>
+        <Button onClick={props.onConfirm} disabled={props.isDeleting}>
+          {t('delete')}
+        </Button>
       </div>
     </Modal>
   );

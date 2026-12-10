@@ -15,17 +15,10 @@ import { request } from '$app/common/helpers/request';
 import { route } from '$app/common/helpers/route';
 import { toast } from '$app/common/helpers/toast/toast';
 import { $refetch } from '$app/common/hooks/useRefetch';
-import { InvoiceStatus } from '$app/common/enums/invoice-status';
-import { ClientProduct } from '$app/common/interfaces/client-product';
+import { ClientProductTarget } from '$app/common/interfaces/client-product';
 
 export function clientProductsQueryKey(clientId: string | undefined) {
   return route('/api/v1/clients/:id/products', { id: clientId });
-}
-
-export function isClientProductLocked(clientProduct: ClientProduct) {
-  return [InvoiceStatus.Cancelled, InvoiceStatus.Reversed].includes(
-    String(clientProduct.invoice_status_id) as InvoiceStatus,
-  );
 }
 
 export function useClientProductBulk() {
@@ -34,8 +27,8 @@ export function useClientProductBulk() {
 
   return (
     action: 'update' | 'delete',
-    ids: string[],
-    fields?: Record<string, unknown>,
+    ids: ClientProductTarget[],
+    fields?: Record<string, unknown>
   ) => {
     toast.processing();
 
@@ -46,15 +39,15 @@ export function useClientProductBulk() {
         action,
         ids,
         ...(fields && { fields }),
-      },
-    ).then(() => {
+      }
+    ).then(async () => {
       toast.success(
-        action === 'delete' ? 'deleted_product' : 'updated_product',
+        action === 'delete' ? 'deleted_product' : 'updated_product'
       );
 
       $refetch(['invoices']);
 
-      queryClient.invalidateQueries({
+      await queryClient.invalidateQueries({
         queryKey: [clientProductsQueryKey(id)],
       });
     });

@@ -8,36 +8,20 @@
  * @license https://www.elastic.co/licensing/elastic-license
  */
 
-export interface ClientProduct {
-  id: string;
+import { InvoiceItem } from './invoice-item';
+
+export interface ClientProductTarget {
   invoice_id: string;
-  client_id: string;
-  user_id: string;
-  assigned_user_id: string;
-  line_number: number;
-  invoice_number: string;
-  invoice_date: string;
-  invoice_status_id: string;
-  product_key: string;
-  notes: string;
-  cost: number;
-  quantity: number;
-  discount: number;
-  is_amount_discount: boolean;
-  line_total: number;
-  tax_name1: string;
-  tax_name2: string;
-  tax_name3: string;
-  tax_rate1: number;
-  tax_rate2: number;
-  tax_rate3: number;
-  custom_value1: string;
-  custom_value2: string;
-  custom_value3: string;
-  custom_value4: string;
-  type_id: string;
-  is_deleted: boolean;
-  archived_at: number;
-  created_at: number;
-  updated_at: number;
+  line_hash: string;
+}
+
+export interface ClientProduct extends ClientProductTarget {
+  number: string;
+  date: string;
+  line: InvoiceItem;
+}
+
+export interface ClientProductRow extends ClientProduct {
+  // Used only by the table's checkboxes, never by the bulk endpoint.
+  id: string;
 }

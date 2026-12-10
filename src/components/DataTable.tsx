@@ -226,6 +226,8 @@ interface Props<T> extends CommonProps {
   disabledCreateButton?: boolean;
   filterParameterKey?: 'filter' | 'search';
   enableSavingLatestDataForNavigation?: boolean;
+  transformResources?: (resources: T[], page: number) => T[];
+  clearSelectionOnRefetch?: boolean;
 }
 
 export type ResourceAction<T> = (resource: T) => ReactElement;
@@ -604,7 +606,7 @@ export function DataTable<T extends object>(props: Props<T>) {
     };
   }, []);
 
-  const { data, isLoading, isFetching, isError } = useQuery({
+  const { data, dataUpdatedAt, isLoading, isFetching, isError } = useQuery({
     queryKey: [
       ...(queryIdentificator ? [queryIdentificator] : []),
       apiEndpoint.pathname,
@@ -625,11 +627,27 @@ export function DataTable<T extends object>(props: Props<T>) {
         apiEndpoint.href,
         {},
         { headers: props.endpointHeaders }
+      ).then((response) =>
+        props.transformResources && response
+          ? {
+              ...response,
+              data: {
+                ...response.data,
+                data: props.transformResources(response.data.data, currentPage),
+              },
+            }
+          : response
       ),
 
     staleTime: props.staleTime ?? Infinity,
     enabled: !disableQuery && arePreferencesApplied,
   });
+
+  useEffect(() => {
+    if (props.clearSelectionOnRefetch && (isFetching || dataUpdatedAt)) {
+      setSelected([]);
+    }
+  }, [props.clearSelectionOnRefetch, isFetching, dataUpdatedAt]);
 
   useEffect(() => {
     if (!selected?.length) {
@@ -1282,7 +1300,9 @@ export function DataTable<T extends object>(props: Props<T>) {
                             },
                             styleOptions?.tdClassName
                           )}
-                          onClick={(event: React.MouseEvent<HTMLTableCellElement>) => {
+                          onClick={(
+                            event: React.MouseEvent<HTMLTableCellElement>
+                          ) => {
                             if (index < 3) {
                               if (
                                 (event.target as HTMLElement).closest(

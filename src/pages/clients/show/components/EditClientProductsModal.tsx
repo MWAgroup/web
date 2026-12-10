@@ -10,6 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { clientProductTargets } from '$app/common/helpers/client-products';
 import { ClientProduct } from '$app/common/interfaces/client-product';
 import { Button, InputField } from '$app/components/forms';
 import { InputCustomField } from '$app/components/forms/InputCustomField';
@@ -24,8 +25,25 @@ interface Props {
   onSaved?: () => void;
 }
 
-const textFields = ['product_key', 'notes'] as const;
-const numberFields = ['cost', 'quantity', 'discount'] as const;
+const textFields = [
+  'product_key',
+  'notes',
+  'tax_name1',
+  'tax_name2',
+  'tax_name3',
+  'custom_value1',
+  'custom_value2',
+  'custom_value3',
+  'custom_value4',
+] as const;
+const numberFields = [
+  'cost',
+  'quantity',
+  'discount',
+  'tax_rate1',
+  'tax_rate2',
+  'tax_rate3',
+] as const;
 
 export function EditClientProductsModal({
   rows,
@@ -38,8 +56,12 @@ export function EditClientProductsModal({
   const customFields = useClientProductCustomFields();
 
   const isMass = rows.length > 1;
+  const discountType = Array.from(
+    new Set(rows.map(({ line }) => t(line.is_amount_discount ? 'amount' : 'percent')))
+  ).join(' / ');
 
   const [values, setValues] = useState<Record<string, string>>({});
+  const [changedFields, setChangedFields] = useState<Set<string>>(new Set());
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -48,37 +70,41 @@ export function EditClientProductsModal({
     }
 
     if (rows.length === 1) {
-      const row = rows[0] as unknown as Record<string, unknown>;
+      const line = rows[0].line;
       const initial: Record<string, string> = {};
 
-      [
-        ...textFields,
-        ...numberFields,
-        ...customFields.map((field) => field.id as string),
-      ].forEach((key) => {
-        initial[key] = row[key] === null ? '' : String(row[key] ?? '');
+      [...textFields, ...numberFields].forEach((key) => {
+        initial[key] = String(line[key] ?? '');
       });
 
       setValues(initial);
     } else {
       setValues({});
     }
+    setChangedFields(new Set());
   }, [visible, rows]);
 
-  const change = (key: string, value: string | number | boolean) =>
+  const change = (key: string, value: string | number | boolean) => {
+    // Blur callbacks from custom fields must not turn untouched blanks into edits.
+    if (String(value) === (values[key] ?? '')) {
+      return;
+    }
     setValues((current) => ({ ...current, [key]: String(value) }));
+    setChangedFields((current) => new Set(current).add(key));
+  };
 
   const save = () => {
     const fields: Record<string, unknown> = {};
 
-    Object.entries(values).forEach(([key, value]) => {
-      if (value === '') {
+    changedFields.forEach((key) => {
+      const value = values[key];
+      const isNumber = (numberFields as readonly string[]).includes(key);
+
+      if (value === '' && isNumber) {
         return;
       }
 
-      fields[key] = (numberFields as readonly string[]).includes(key)
-        ? Number(value)
-        : value;
+      fields[key] = isNumber ? Number(value) : value;
     });
 
     if (!Object.keys(fields).length) {
@@ -87,11 +113,7 @@ export function EditClientProductsModal({
 
     setIsSaving(true);
 
-    bulk(
-      'update',
-      rows.map((row) => row.id),
-      fields,
-    )
+    bulk('update', clientProductTargets(rows), fields)
       .then(() => {
         onSaved?.();
         onClose();
@@ -104,7 +126,7 @@ export function EditClientProductsModal({
     <Modal
       title={t('edit')}
       visible={visible}
-      onClose={onClose}
+      onClose={() => !isSaving && onClose()}
       size="large"
       overflowVisible
     >
@@ -127,22 +149,24 @@ export function EditClientProductsModal({
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.id}>
-                  <td className="p-2">{row.product_key}</td>
-                  <td className="p-2">{row.notes}</td>
-                  <td className="p-2">{row.quantity}</td>
-                  <td className="p-2">{row.cost}</td>
+              {rows.map((row, index) => (
+                <tr key={`${row.invoice_id}-${row.line_hash}-${index}`}>
+                  <td className="p-2">{row.line.product_key}</td>
+                  <td className="p-2">{row.line.notes}</td>
+                  <td className="p-2">{row.line.quantity}</td>
+                  <td className="p-2">{row.line.cost}</td>
                   <td className="p-2">
-                    {row.discount}
-                    {!row.is_amount_discount && row.discount ? '%' : ''}
+                    {row.line.discount}
+                    {!row.line.is_amount_discount && row.line.discount
+                      ? '%'
+                      : ''}
                   </td>
                   {customFields.map((field) => (
                     <td key={field.id} className="p-2">
-                      {String(row[field.id] ?? '')}
+                      {String(row.line[field.id] ?? '')}
                     </td>
                   ))}
-                  <td className="p-2">{row.invoice_number}</td>
+                  <td className="p-2">{row.number}</td>
                 </tr>
               ))}
             </tbody>
@@ -157,28 +181,57 @@ export function EditClientProductsModal({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <InputField
+            changeOverride
             label={t('product_key')}
             value={values.product_key ?? ''}
             onValueChange={(value) => change('product_key', value)}
           />
           <InputField
+            changeOverride
             label={t('quantity')}
             type="number"
             value={values.quantity ?? ''}
             onValueChange={(value) => change('quantity', value)}
           />
           <InputField
+            changeOverride
             label={t('cost')}
             type="number"
             value={values.cost ?? ''}
             onValueChange={(value) => change('cost', value)}
           />
           <InputField
+            changeOverride
             label={t('discount')}
             type="number"
             value={values.discount ?? ''}
             onValueChange={(value) => change('discount', value)}
           />
+          <div className="flex flex-col space-y-2">
+            <label htmlFor="client-product-discount-type" className="text-sm font-medium">
+              {t('type')}
+            </label>
+            <output id="client-product-discount-type" className="text-sm">
+              {discountType}
+            </output>
+          </div>
+          {[1, 2, 3].map((index) => (
+            <div key={index} className="flex flex-col space-y-4">
+              <InputField
+                changeOverride
+                label={`${t('tax_name')} ${index}`}
+                value={values[`tax_name${index}`] ?? ''}
+                onValueChange={(value) => change(`tax_name${index}`, value)}
+              />
+              <InputField
+                changeOverride
+                label={`${t('tax_rate')} ${index}`}
+                type="number"
+                value={values[`tax_rate${index}`] ?? ''}
+                onValueChange={(value) => change(`tax_rate${index}`, value)}
+              />
+            </div>
+          ))}
           {customFields.map((field) => (
             <div key={field.id}>
               <label className="text-sm font-medium">{field.label}</label>
@@ -193,6 +246,7 @@ export function EditClientProductsModal({
         </div>
 
         <InputField
+          changeOverride
           element="textarea"
           label={t('notes')}
           value={values.notes ?? ''}
@@ -200,10 +254,13 @@ export function EditClientProductsModal({
         />
 
         <div className="flex justify-end space-x-2">
-          <Button type="secondary" onClick={onClose}>
+          <Button type="secondary" onClick={onClose} disabled={isSaving}>
             {t('cancel')}
           </Button>
-          <Button onClick={save} disabled={isSaving}>
+          <Button
+            onClick={save}
+            disabled={isSaving || changedFields.size === 0}
+          >
             {t('save')}
           </Button>
         </div>

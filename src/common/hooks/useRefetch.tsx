@@ -9,6 +9,7 @@
  */
 
 import { useQueryClient } from '@tanstack/react-query';
+import { isClientProductsUrl } from '../helpers/client-products';
 
 export const keys = {
   invoices: {
@@ -310,6 +311,17 @@ export function useRefetch() {
           queryKey: [dependency],
         });
       });
+
+      if (
+        keys[key].path === '/api/v1/invoices' ||
+        keys[key].dependencies.some(
+          (dependency) => dependency === '/api/v1/invoices'
+        )
+      ) {
+        queryClient.invalidateQueries({
+          predicate: ({ queryKey }) => queryKey.some(isClientProductsUrl),
+        });
+      }
     });
   };
 }
