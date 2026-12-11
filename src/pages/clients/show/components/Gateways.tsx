@@ -31,9 +31,12 @@ import { DynamicLink } from '$app/components/DynamicLink';
 import { Button, Link } from '$app/components/forms';
 import { InfoCard } from '$app/components/InfoCard';
 import { ChevronDown } from '$app/components/icons/ChevronDown';
+import {
+  GatewayLogoName,
+  GatewayTypeIcon,
+} from '$app/components/icons/GatewayTypeIcon';
 import { Icon } from '$app/components/icons/Icon';
 import { Modal } from '$app/components/Modal';
-import { GatewayLogoName, GatewayTypeIcon } from './GatewayTypeIcon';
 
 interface Props {
   client: Client;

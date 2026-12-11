@@ -29,10 +29,10 @@ import {
 } from '$app/common/stores/slices/company-users';
 import { CurrencySelector } from '$app/components/CurrencySelector';
 import { Button, InputField } from '$app/components/forms';
+import { GatewayTypeIcon } from '$app/components/icons/GatewayTypeIcon';
 import { LanguageSelector } from '$app/components/LanguageSelector';
 import { Modal } from '$app/components/Modal';
 import { Spinner } from '$app/components/Spinner';
-import { GatewayTypeIcon } from '$app/pages/clients/show/components/GatewayTypeIcon';
 import { useHandleCurrentCompanyChangeProperty } from '../../common/hooks/useHandleCurrentCompanyChange';
 import { Logo } from '../components/Logo';
 

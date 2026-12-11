@@ -29,13 +29,13 @@ import {
 import { Card, Element } from '$app/components/cards';
 import { Button, Link, SelectField } from '$app/components/forms';
 import { $help, HelpWidget } from '$app/components/HelpWidget';
-import { Settings } from '$app/components/layouts/Settings';
-import { TabGroup } from '$app/components/TabGroup';
 import {
   availableGatewayLogos,
   GatewayLogoName,
   GatewayTypeIcon,
-} from '$app/pages/clients/show/components/GatewayTypeIcon';
+} from '$app/components/icons/GatewayTypeIcon';
+import { Settings } from '$app/components/layouts/Settings';
+import { TabGroup } from '$app/components/TabGroup';
 import { useHandleGoCardless } from '$app/pages/settings/gateways/create/hooks/useHandleGoCardless';
 import { useHandleSquareOAuth } from '$app/pages/settings/gateways/create/hooks/useHandleSquareOAuth';
 import { useGateways } from '../common/hooks/useGateways';
