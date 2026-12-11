@@ -52,7 +52,7 @@ export function Standing(props: Props) {
                 {formatMoney(
                   client.paid_to_date,
                   client.country_id,
-                  client.settings.currency_id,
+                  client.settings.currency_id
                 )}
               </span>
             </div>
@@ -72,7 +72,7 @@ export function Standing(props: Props) {
                 {formatMoney(
                   client.balance,
                   client.country_id,
-                  client.settings.currency_id,
+                  client.settings.currency_id
                 )}
               </span>
             </div>
@@ -92,7 +92,7 @@ export function Standing(props: Props) {
                 {formatMoney(
                   client.credit_balance,
                   client.country_id,
-                  client.settings.currency_id,
+                  client.settings.currency_id
                 )}
               </span>
             </div>
@@ -112,7 +112,7 @@ export function Standing(props: Props) {
                 {formatMoney(
                   client.payment_balance,
                   client.country_id,
-                  client.settings.currency_id,
+                  client.settings.currency_id
                 )}
               </span>
             </div>

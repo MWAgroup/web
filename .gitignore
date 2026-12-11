@@ -8,6 +8,9 @@
 # testing
 /coverage
 
+# TypeScript build cache
+*.tsbuildinfo
+
 # production
 /build
 /dist

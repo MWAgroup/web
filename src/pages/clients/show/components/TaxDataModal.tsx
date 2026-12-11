@@ -96,7 +96,7 @@ export function TaxDataModal({
             refetch(['clients']);
           } else if (resourceType === 'company') {
             dispatch(
-              updateRecord({ object: 'company', data: response.data.data }),
+              updateRecord({ object: 'company', data: response.data.data })
             );
             dispatch(resetChanges('company'));
           }
@@ -125,7 +125,7 @@ export function TaxDataModal({
 
   const TAX_INFO_DATA = useMemo(() => {
     return Object.entries(taxData || {}).filter(
-      ([key]) => PROPERTY_LABELS[key as keyof typeof PROPERTY_LABELS],
+      ([key]) => PROPERTY_LABELS[key as keyof typeof PROPERTY_LABELS]
     );
   }, [taxData]);
 

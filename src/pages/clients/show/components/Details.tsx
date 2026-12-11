@@ -236,12 +236,12 @@ export function Details(props: Props) {
                     ? formatMoney(
                         client.settings.default_task_rate,
                         client.country_id,
-                        client.settings.currency_id,
+                        client.settings.currency_id
                       )
                     : formatMoney(
                         company.settings.default_task_rate,
                         client.country_id,
-                        company.settings.currency_id,
+                        company.settings.currency_id
                       )}
                 </span>
               </div>

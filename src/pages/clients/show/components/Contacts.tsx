@@ -66,10 +66,10 @@ export function Contacts(props: Props) {
               (contact: ClientContact, index: number) =>
                 Boolean(
                   contact.first_name ||
-                  contact.last_name ||
-                  contact.phone ||
-                  contact.email ||
-                  hasAnyContactCustomField(contact),
+                    contact.last_name ||
+                    contact.phone ||
+                    contact.email ||
+                    hasAnyContactCustomField(contact)
                 ) && (
                   <div
                     key={index}
@@ -120,7 +120,7 @@ export function Contacts(props: Props) {
                         const value =
                           contact[
                             `custom_value${field.slice(
-                              -1,
+                              -1
                             )}` as keyof ClientContact
                           ];
 
@@ -154,7 +154,7 @@ export function Contacts(props: Props) {
                             `${client.contacts[index]?.link}?silent=true&client_hash=:clientHash`,
                             {
                               clientHash: client.client_hash,
-                            },
+                            }
                           )}
                           external
                           withoutExternalIcon
@@ -170,7 +170,7 @@ export function Contacts(props: Props) {
                         >
                           <CopyToClipboardIconOnly
                             text={route(
-                              `${client.contacts[index]?.link}?silent=true`,
+                              `${client.contacts[index]?.link}?silent=true`
                             )}
                           />
                         </Tooltip>
@@ -179,7 +179,7 @@ export function Contacts(props: Props) {
 
                     {contact.is_locked && <UserUnsubscribedTooltip />}
                   </div>
-                ),
+                )
             )}
           </div>
         </InfoCard>

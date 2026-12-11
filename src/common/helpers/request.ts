@@ -111,7 +111,7 @@ client.interceptors.response.use(
 
     if (error.response?.status === 404) {
       toast.error('record_not_found');
-      return;
+      return isClientProductsUrl(url) ? Promise.reject(error) : undefined;
     }
 
     if (

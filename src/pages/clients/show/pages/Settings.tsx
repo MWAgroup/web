@@ -42,7 +42,7 @@ export default function Settings() {
     queryFn: () =>
       request(
         'POST',
-        endpoint('/api/v1/clients/:id/show_settings', { id }),
+        endpoint('/api/v1/clients/:id/show_settings', { id })
       ).then((response: AxiosResponse<ClientGroupSettings>) => response.data),
     enabled: id !== null,
     staleTime: Infinity,
@@ -74,7 +74,7 @@ export default function Settings() {
           <div className="flex flex-col space-y-1 px-2 sm:px-4 pt-2">
             {Object.entries(clientGroupSettings.client_settings)
               .filter(
-                ([key, value]) => key.toLowerCase() !== 'id' || !key || !value,
+                ([key, value]) => key.toLowerCase() !== 'id' || !key || !value
               )
               .map(([key, value]) => (
                 <Div
@@ -120,7 +120,7 @@ export default function Settings() {
           <div className="flex flex-col space-y-2 px-4 sm:px-6">
             {Object.entries(clientGroupSettings.group_settings)
               .filter(
-                ([key, value]) => key.toLowerCase() !== 'id' || !key || !value,
+                ([key, value]) => key.toLowerCase() !== 'id' || !key || !value
               )
               .map(([key, value]) => (
                 <Div

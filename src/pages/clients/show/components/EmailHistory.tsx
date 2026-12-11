@@ -40,7 +40,7 @@ export function EmailHistory() {
       queryFn: () =>
         request(
           'POST',
-          endpoint('/api/v1/emails/clientHistory/:id', { id }),
+          endpoint('/api/v1/emails/clientHistory/:id', { id })
         ).then((response) => response.data),
 
       staleTime: Infinity,
@@ -89,7 +89,7 @@ export function EmailHistory() {
                       withBottomBorder
                       withEntityNavigationIcon
                     />
-                  ),
+                  )
               )}
             </div>
           )}

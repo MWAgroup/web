@@ -38,7 +38,7 @@ export default function Projects() {
   const filterColumns = useEntityTagFilterColumns(
     TAG_ENTITY_TYPES.project,
     'project_tag_ids',
-    { enabled: shouldShowTagFilter },
+    { enabled: shouldShowTagFilter }
   );
 
   const actions = useActions();
@@ -47,7 +47,7 @@ export default function Projects() {
 
   const include = useMemo(
     () => (shouldShowTagFilter ? 'client,tags' : 'client'),
-    [shouldShowTagFilter],
+    [shouldShowTagFilter]
   );
 
   return (
@@ -55,7 +55,7 @@ export default function Projects() {
       resource="project"
       endpoint={route(
         '/api/v1/projects?include=:include&client_id=:id&sort=id|desc',
-        { id, include },
+        { id, include }
       )}
       columns={columns}
       customActions={actions}

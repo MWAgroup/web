@@ -57,7 +57,9 @@ export function EditClientProductsModal({
 
   const isMass = rows.length > 1;
   const discountType = Array.from(
-    new Set(rows.map(({ line }) => t(line.is_amount_discount ? 'amount' : 'percent')))
+    new Set(
+      rows.map(({ line }) => t(line.is_amount_discount ? 'amount' : 'percent'))
+    )
   ).join(' / ');
 
   const [values, setValues] = useState<Record<string, string>>({});
@@ -208,7 +210,10 @@ export function EditClientProductsModal({
             onValueChange={(value) => change('discount', value)}
           />
           <div className="flex flex-col space-y-2">
-            <label htmlFor="client-product-discount-type" className="text-sm font-medium">
+            <label
+              htmlFor="client-product-discount-type"
+              className="text-sm font-medium"
+            >
               {t('type')}
             </label>
             <output id="client-product-discount-type" className="text-sm">

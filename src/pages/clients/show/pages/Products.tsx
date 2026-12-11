@@ -17,6 +17,7 @@ import {
   clientProductTargets,
 } from '$app/common/helpers/client-products';
 import { route } from '$app/common/helpers/route';
+import { useHasPermission } from '$app/common/hooks/permissions/useHasPermission';
 import { useInvoiceEditorPaths } from '$app/common/hooks/useInvoiceEditor';
 import { ClientProduct } from '$app/common/interfaces/client-product';
 import { CustomBulkAction, DataTable } from '$app/components/DataTable';
@@ -38,6 +39,7 @@ export default function Products() {
   const [t] = useTranslation();
   const navigate = useNavigate();
   const bulk = useClientProductBulk();
+  const hasPermission = useHasPermission();
 
   const [editRows, setEditRows] = useState<ClientProduct[]>([]);
   const [deleteRows, setDeleteRows] = useState<ClientProduct[]>([]);
@@ -114,6 +116,7 @@ export default function Products() {
           navigate(route(invoicePaths.edit, { id: clientProduct.invoice_id }))
         }
         withResourcefulActions
+        hideEditableOptions={!hasPermission('edit_invoice')}
         customActions={customActions}
         customBulkActions={customBulkActions}
         showArchive={() => false}

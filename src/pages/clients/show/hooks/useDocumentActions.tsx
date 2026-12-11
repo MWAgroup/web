@@ -46,7 +46,7 @@ export function useDocumentActions() {
             'GET',
             endpoint('/documents/:hash', { hash: doc.hash }),
             { headers: defaultHeaders() },
-            { responseType: 'arraybuffer' },
+            { responseType: 'arraybuffer' }
           ),
 
         staleTime: Infinity,
@@ -92,7 +92,7 @@ export function useDocumentActions() {
         <DropdownElement
           onClick={() =>
             setDocumentVisibility(document.id, false).then(() =>
-              $refetch(['clients']),
+              $refetch(['clients'])
             )
           }
           icon={<Icon element={MdLockOutline} />}
@@ -105,7 +105,7 @@ export function useDocumentActions() {
         <DropdownElement
           onClick={() =>
             setDocumentVisibility(document.id, true).then(() =>
-              $refetch(['clients']),
+              $refetch(['clients'])
             )
           }
           icon={<Icon element={MdOutlineLockOpen} />}

@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   success: vi.fn(),
   navigate: vi.fn(),
   columns: [] as string[],
+  hasPermission: vi.fn(),
 }));
 
 vi.mock('@tanstack/react-query', () => ({
@@ -38,6 +39,9 @@ vi.mock('$app/common/hooks/money/useFormatMoney', () => ({
 }));
 vi.mock('$app/common/hooks/useCurrentCompanyDateFormats', () => ({
   useCurrentCompanyDateFormats: () => ({ dateFormat: 'yyyy-MM-dd' }),
+}));
+vi.mock('$app/common/hooks/permissions/useHasPermission', () => ({
+  useHasPermission: () => mocks.hasPermission,
 }));
 vi.mock('$app/common/hooks/useInvoiceEditor', () => ({
   useInvoiceEditorPaths: () => ({ edit: '/invoices/:id/edit' }),
@@ -134,6 +138,7 @@ function button(name: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mocks.hasPermission.mockReturnValue(true);
   mocks.request.mockResolvedValue({
     data: {
       data: { action: 'update', invoice_ids: [row.invoice_id], line_count: 1 },
@@ -194,6 +199,19 @@ describe('client product columns', () => {
   });
 });
 
+describe('client product permissions', () => {
+  it.each([
+    true,
+    false,
+  ])('hides editing controls unless invoice editing is allowed (%s)', (allowed) => {
+    mocks.hasPermission.mockReturnValue(allowed);
+    render(createElement(Products));
+    const table = renderer.root.findByType('data-table' as any);
+    expect(mocks.hasPermission).toHaveBeenCalledWith('edit_invoice');
+    expect(table.props.hideEditableOptions).toBe(!allowed);
+  });
+});
+
 describe('client product mutations', () => {
   it('posts invoice/hash targets with flat fields and waits for fresh rows', async () => {
     const bulk = hook(useClientProductBulk);
@@ -250,7 +268,6 @@ describe('client product mutations', () => {
       input('cost').props.onValueChange('25');
       input('notes').props.onValueChange('');
       input('tax_rate 1').props.onValueChange('20');
-
     });
     await act(async () => {
       button('save').props.onClick();
@@ -272,7 +289,7 @@ describe('client product mutations', () => {
   });
 
   it.each([
-    403, 422,
+    403, 404, 422,
   ])('keeps failed edits open and ready to retry after %s', async (status) => {
     mocks.request.mockRejectedValue({ response: { status } });
     const onClose = vi.fn();
@@ -348,8 +365,10 @@ describe('client product mutations', () => {
     expect(renderer.root.findAllByType('section')).toHaveLength(0);
   });
 
-  it('keeps failed deletes open for retry', async () => {
-    mocks.request.mockRejectedValue({ response: { status: 422 } });
+  it.each([
+    403, 404, 422,
+  ])('keeps failed deletes open for retry after %s', async (status) => {
+    mocks.request.mockRejectedValue({ response: { status } });
     render(createElement(Products));
     const table = renderer.root.findByType('data-table' as any);
     act(() =>
@@ -366,19 +385,21 @@ describe('client product mutations', () => {
   });
 });
 
-
 describe('mass edit partial updates', () => {
   function massInput(label: string) {
-    return renderer.root.findAllByType('input')
+    return renderer.root
+      .findAllByType('input')
       .find((node) => node.props.label === label)!;
   }
 
   function renderMassEdit() {
-    render(createElement(EditClientProductsModal, {
-      rows: [row, { ...row, line_hash: 'b'.repeat(64) }],
-      visible: true,
-      onClose: vi.fn(),
-    }));
+    render(
+      createElement(EditClientProductsModal, {
+        rows: [row, { ...row, line_hash: 'b'.repeat(64) }],
+        visible: true,
+        onClose: vi.fn(),
+      })
+    );
   }
 
   it('omits unchanged blank fields when changing only cost', async () => {
@@ -386,7 +407,8 @@ describe('mass edit partial updates', () => {
     act(() => {
       massInput('product_key').props.onValueChange('');
       massInput('notes').props.onValueChange('');
-      renderer.root.findAllByType('input')
+      renderer.root
+        .findAllByType('input')
         .find((node) => node.props.field === 'custom_value1')!
         .props.onValueChange('');
     });
@@ -405,37 +427,57 @@ describe('mass edit partial updates', () => {
     });
     await act(async () => button('save').props.onClick());
     expect(mocks.request.mock.calls[0][2].fields).toEqual({
-      notes: '', cost: 0,
+      notes: '',
+      cost: 0,
     });
   });
 });
 
 describe('invoice discount type is display only', () => {
-  it.each([true, false])('displays the current type as plain text without an input (%s)', (isAmount) => {
-    render(createElement(EditClientProductsModal, {
-      rows: [{ ...row, line: { ...row.line, is_amount_discount: isAmount } }],
-      visible: true,
-      onClose: vi.fn(),
-    }));
+  it.each([
+    true,
+    false,
+  ])('displays the current type as plain text without an input (%s)', (isAmount) => {
+    render(
+      createElement(EditClientProductsModal, {
+        rows: [{ ...row, line: { ...row.line, is_amount_discount: isAmount } }],
+        visible: true,
+        onClose: vi.fn(),
+      })
+    );
     const type = renderer.root.findByType('output');
     expect(type.props.children).toBe(isAmount ? 'amount' : 'percent');
     expect(type.props.onValueChange).toBeUndefined();
-    expect(renderer.root.findAllByType('input').some((node) => node.props.label === 'type')).toBe(false);
+    expect(
+      renderer.root
+        .findAllByType('input')
+        .some((node) => node.props.label === 'type')
+    ).toBe(false);
     expect(renderer.root.findAllByType('select')).toHaveLength(0);
   });
 
   it('displays both types for a mixed selection and submits only the discount value', async () => {
-    render(createElement(EditClientProductsModal, {
-      rows: [row, {
-        ...row, line_hash: 'b'.repeat(64),
-        line: { ...row.line, is_amount_discount: true },
-      }],
-      visible: true,
-      onClose: vi.fn(),
-    }));
-    const input = (label: string) => renderer.root.findAllByType('input')
-      .find((node) => node.props.label === label)!;
-    expect(renderer.root.findByType('output').props.children).toBe('percent / amount');
+    render(
+      createElement(EditClientProductsModal, {
+        rows: [
+          row,
+          {
+            ...row,
+            line_hash: 'b'.repeat(64),
+            line: { ...row.line, is_amount_discount: true },
+          },
+        ],
+        visible: true,
+        onClose: vi.fn(),
+      })
+    );
+    const input = (label: string) =>
+      renderer.root
+        .findAllByType('input')
+        .find((node) => node.props.label === label)!;
+    expect(renderer.root.findByType('output').props.children).toBe(
+      'percent / amount'
+    );
     act(() => input('discount').props.onValueChange('7'));
     await act(async () => button('save').props.onClick());
     expect(mocks.request.mock.calls[0][2].fields).toEqual({ discount: 7 });

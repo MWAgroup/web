@@ -37,7 +37,7 @@ export default function RecurringInvoices() {
         '/api/v1/recurring_invoices?include=client&client_id=:id&sort=id|desc',
         {
           id,
-        },
+        }
       )}
       columns={columns}
       footerColumns={footerColumns}
